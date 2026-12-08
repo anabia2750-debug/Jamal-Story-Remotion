@@ -1,0 +1,42 @@
+
+name: Render Jamal Story
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract ZIP
+        run: unzip -q Jamal-Story-Remotion.zip -d project
+
+      - name: Install Packages
+        working-directory: project
+        run: npm install
+
+      - name: Setup Browser
+        working-directory: project
+        run: npx remotion browser ensure
+
+      - name: Render Video
+        working-directory: project
+        run: npm run render
+
+      - name: Save MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jamal-Story-Final-Video
+          path: project/out/video.mp4
+          if-no-files-found: error
+          retention-days: 7
+          
